@@ -7,12 +7,10 @@
 #include <xrpl/basics/base_uint.h>
 #include <xrpl/beast/utility/Journal.h>
 
+#include <boost/asio/io_context.hpp>
+
 #include <optional>
 #include <string>
-
-namespace boost::asio {
-class io_context;
-}  // namespace boost::asio
 
 namespace xrpl {
 

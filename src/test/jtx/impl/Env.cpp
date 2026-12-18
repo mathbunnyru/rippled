@@ -51,6 +51,8 @@
 #include <xrpl/protocol/jss.h>
 #include <xrpl/server/NetworkOPs.h>
 
+#include <boost/program_options/variables_map.hpp>
+
 #include <cassert>
 #include <chrono>
 #include <cstdint>

@@ -37,6 +37,8 @@
 #include <xrpl/protocol/STTx.h>
 #include <xrpl/protocol/TER.h>
 
+#include <boost/asio/post.hpp>
+
 #include <array>
 #include <chrono>
 #include <cstddef>

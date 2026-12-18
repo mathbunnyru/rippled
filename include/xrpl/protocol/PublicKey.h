@@ -4,13 +4,11 @@
 #include <xrpl/basics/StringUtilities.h>
 #include <xrpl/basics/base_uint.h>
 #include <xrpl/basics/contract.h>
-#include <xrpl/beast/net/IPEndpoint.h>
 #include <xrpl/json/json_value.h>
 #include <xrpl/protocol/AccountID.h>
 #include <xrpl/protocol/KeyType.h>
 #include <xrpl/protocol/SField.h>
 #include <xrpl/protocol/STBlob.h>
-#include <xrpl/protocol/STExchange.h>
 #include <xrpl/protocol/UintTypes.h>
 #include <xrpl/protocol/json_get_or_throw.h>
 #include <xrpl/protocol/tokens.h>
@@ -22,8 +20,11 @@
 #include <memory>
 #include <optional>
 #include <ostream>
-#include <sstream>
 #include <string>
+
+namespace beast::ip {
+class Endpoint;
+}  // namespace beast::ip
 
 namespace xrpl {
 
@@ -150,6 +151,10 @@ hash_append(Hasher& h, PublicKey const& pk)
     h(pk.data(), pk.size());
 }
 
+// Declared in STExchange.h, which pulls in STObject.h.
+template <class U, class T>
+struct STExchange;
+
 template <>
 struct STExchange<STBlob, PublicKey>
 {
@@ -267,24 +272,11 @@ calcNodeID(PublicKey const&);
 AccountID
 calcAccountID(PublicKey const& pk);
 
-inline std::string
+std::string
 getFingerprint(
     beast::ip::Endpoint const& address,
     std::optional<PublicKey> const& publicKey = std::nullopt,
-    std::optional<std::string> const& id = std::nullopt)
-{
-    std::stringstream ss;
-    ss << "IP Address: " << address;
-    if (publicKey.has_value())
-    {
-        ss << ", Public Key: " << toBase58(TokenType::NodePublic, *publicKey);
-    }
-    if (id.has_value())
-    {
-        ss << ", Id: " << id.value();
-    }
-    return ss.str();
-}
+    std::optional<std::string> const& id = std::nullopt);
 // Known invalid Ed25519 key encodings rejected by isWeakEd25519Key().
 // Each entry is a 33-byte key (0xED prefix + 32-byte y-coordinate).
 using Ed25519EncodedPoint = std::array<std::uint8_t, 33>;
