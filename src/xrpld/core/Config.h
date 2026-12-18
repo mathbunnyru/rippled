@@ -9,7 +9,6 @@
 #include <xrpl/protocol/Fees.h>
 #include <xrpl/protocol/SystemParameters.h>
 #include <xrpl/protocol/XRPAmount.h>
-#include <xrpl/rdb/DatabaseCon.h>
 
 #include <chrono>
 #include <cstddef>
@@ -25,6 +24,8 @@
 #include <vector>
 
 namespace xrpl {
+
+struct DatabaseConSetup;
 
 class Rules;
 
@@ -503,7 +504,7 @@ public:
 FeeSetup
 setupFeeVote(Section const& section);
 
-DatabaseCon::Setup
+DatabaseConSetup
 setupDatabaseCon(Config const& c, std::optional<beast::Journal> j = std::nullopt);
 
 }  // namespace xrpl

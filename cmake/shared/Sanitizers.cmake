@@ -84,6 +84,11 @@ if(is_any_clang)
     endif()
 endif()
 
+# GCC's array-bounds warning fires on UBSan's null-check paths, even in std::string copies.
+if(is_gcc AND SANITIZERS MATCHES "undefinedbehavior")
+    list(APPEND sanitizers_compiler_flags -Wno-array-bounds)
+endif()
+
 message(STATUS "  Compile flags: ${sanitizers_compiler_flags}")
 message(STATUS "  Link flags: ${sanitizers_linker_flags}")
 add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:${sanitizers_compiler_flags}>")

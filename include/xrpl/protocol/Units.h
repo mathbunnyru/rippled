@@ -1,13 +1,13 @@
 // cspell:words muldivable
 #pragma once
 
+#include <xrpl/basics/mulDiv.h>
 #include <xrpl/basics/safe_cast.h>
 #include <xrpl/beast/utility/Zero.h>
 #include <xrpl/beast/utility/instrumentation.h>
 #include <xrpl/json/json_forwards.h>
 #include <xrpl/json/json_value.h>
 
-#include <boost/multiprecision/cpp_int.hpp>
 #include <boost/operators.hpp>
 
 #include <cstdint>
@@ -419,20 +419,16 @@ mulDivU(Source1 value, Dest mul, Source2 div)
         return Dest{static_cast<DestType>(value.value())};
     }
 
-    using namespace boost::multiprecision;
-
-    uint128_t product;
-    product = multiply(
-        product,
+    static_assert(std::is_integral_v<DestType>);
+    auto const quotient = xrpl::mulDiv(
         static_cast<std::uint64_t>(value.value()),
-        static_cast<std::uint64_t>(mul.value()));
+        static_cast<std::uint64_t>(mul.value()),
+        static_cast<std::uint64_t>(div.value()));
 
-    auto const quotient = product / div.value();
-
-    if (quotient > kMax)
+    if (!quotient || *quotient > kMax)
         return std::nullopt;
 
-    return Dest{static_cast<DestType>(quotient)};
+    return Dest{static_cast<DestType>(*quotient)};
 }
 
 }  // namespace unit

@@ -70,34 +70,36 @@ public:
     }
 };
 
+struct DatabaseConSetup
+{
+    explicit DatabaseConSetup() = default;
+
+    StartUpType startUp = StartUpType::Normal;
+    bool standAlone = false;
+    std::filesystem::path dataDir;
+    // Indicates whether or not to return the `globalPragma`
+    // from commonPragma()
+    bool useGlobalPragma = false;
+
+    [[nodiscard]] std::vector<std::string> const*
+    commonPragma() const
+    {
+        XRPL_ASSERT(
+            !useGlobalPragma || globalPragma,
+            "xrpl::DatabaseCon::Setup::commonPragma : consistent global "
+            "pragma");
+        return useGlobalPragma && globalPragma ? globalPragma.get() : nullptr;
+    }
+
+    static std::unique_ptr<std::vector<std::string> const> globalPragma;
+    std::array<std::string, 4> txPragma;
+    std::array<std::string, 1> lgrPragma;
+};
+
 class DatabaseCon
 {
 public:
-    struct Setup
-    {
-        explicit Setup() = default;
-
-        StartUpType startUp = StartUpType::Normal;
-        bool standAlone = false;
-        std::filesystem::path dataDir;
-        // Indicates whether or not to return the `globalPragma`
-        // from commonPragma()
-        bool useGlobalPragma = false;
-
-        [[nodiscard]] std::vector<std::string> const*
-        commonPragma() const
-        {
-            XRPL_ASSERT(
-                !useGlobalPragma || globalPragma,
-                "xrpl::DatabaseCon::Setup::commonPragma : consistent global "
-                "pragma");
-            return useGlobalPragma && globalPragma ? globalPragma.get() : nullptr;
-        }
-
-        static std::unique_ptr<std::vector<std::string> const> globalPragma;
-        std::array<std::string, 4> txPragma;
-        std::array<std::string, 1> lgrPragma;
-    };
+    using Setup = DatabaseConSetup;
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
     struct CheckpointerSetup
