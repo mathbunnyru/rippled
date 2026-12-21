@@ -5,15 +5,10 @@
 include_guard(GLOBAL)
 include(GNUInstallDirs)
 
-install(
-    TARGETS xrpl.libpb xrpl.libxrpl
-    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT development
-    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT development
-    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT development
-)
+install(TARGETS xrpl.libpb xrpl.libxrpl COMPONENT development)
 install(
     DIRECTORY "${PROJECT_SOURCE_DIR}/include/xrpl"
-    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    TYPE INCLUDE
     COMPONENT development
 )
 
@@ -22,10 +17,7 @@ if(NOT TARGET xrpld OR NOT PROJECT_IS_TOP_LEVEL)
     return()
 endif()
 
-install(
-    TARGETS xrpld
-    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime
-)
+install(TARGETS xrpld COMPONENT runtime)
 install(
     FILES "${PROJECT_SOURCE_DIR}/cfg/xrpld-example.cfg"
     DESTINATION "${CMAKE_INSTALL_SYSCONFDIR}/xrpld"

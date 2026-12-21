@@ -66,7 +66,7 @@ target_link_libraries(xrpl.libpb PUBLIC protobuf::libprotobuf gRPC::grpc++)
 
 install(
     DIRECTORY "${pb_dir}/"
-    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    TYPE INCLUDE
     COMPONENT development
     FILES_MATCHING
     PATTERN "*.h"

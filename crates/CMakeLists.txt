@@ -35,13 +35,13 @@ if(is_macos)
     include(CheckLinkerFlag)
     check_linker_flag(
         CXX
-        -Wl,-no_warn_duplicate_libraries
+        LINKER:-no_warn_duplicate_libraries
         have_no_warn_duplicate_libraries
     )
 endif()
 
 function(xrpl_add_crate name)
-    cmake_parse_arguments(ARG "" "CRATE" "FILES" ${ARGN})
+    cmake_parse_arguments(PARSE_ARGV 1 ARG "" "CRATE" "FILES")
     # `cc` picks its runtime flag from `crt-static` alone,
     # so it compiles a crate's C++ with `-MT`.
     # Debug needs `-MTd`,
@@ -64,7 +64,7 @@ function(xrpl_add_crate name)
     if(have_no_warn_duplicate_libraries)
         target_link_options(
             ${name}_cxxbridge
-            INTERFACE -Wl,-no_warn_duplicate_libraries
+            INTERFACE LINKER:-no_warn_duplicate_libraries
         )
     endif()
     add_dependencies(xrpl.crates ${name}_cxxbridge)

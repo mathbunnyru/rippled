@@ -26,8 +26,8 @@ function(xrpl_isolate_headers target root dir scope)
         file(CREATE_LINK "${dir}" "${link}" SYMBOLIC)
     elseif(NOT IS_SYMLINK "${link}")
         # Symlinks need administrator privileges on Windows, junctions don't.
-        file(TO_NATIVE_PATH "${dir}" native_dir)
-        file(TO_NATIVE_PATH "${link}" native_link)
+        cmake_path(NATIVE_PATH dir native_dir)
+        cmake_path(NATIVE_PATH link native_link)
         execute_process(
             COMMAND cmd.exe /c mklink /J "${native_link}" "${native_dir}"
             OUTPUT_QUIET

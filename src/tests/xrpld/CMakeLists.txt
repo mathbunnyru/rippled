@@ -31,4 +31,4 @@ foreach(module IN LISTS test_modules)
     target_sources(xrpld_tests PRIVATE ${sources})
 endforeach()
 
-gtest_discover_tests(xrpld_tests DISCOVERY_TIMEOUT 60)
+gtest_discover_tests(xrpld_tests DISCOVERY_MODE PRE_TEST DISCOVERY_TIMEOUT 60)

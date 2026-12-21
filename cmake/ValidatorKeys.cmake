@@ -4,7 +4,6 @@
 
 include_guard(GLOBAL)
 include(FetchContent)
-include(GNUInstallDirs)
 include(PatchNixBinary)
 include(Options)
 
@@ -46,8 +45,5 @@ if(validator_keys)
         "${PROJECT_BINARY_DIR}/validator-keys-LICENSE"
         COPYONLY
     )
-    install(
-        TARGETS validator-keys
-        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime
-    )
+    install(TARGETS validator-keys COMPONENT runtime)
 endif()

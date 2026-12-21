@@ -61,7 +61,7 @@ include(ValidatorKeys)
 include(Packaging)
 
 if(tests)
-    include(CTest)
+    enable_testing()
     add_subdirectory(src/tests/libxrpl)
     add_subdirectory(src/tests/xrpld)
 endif()
