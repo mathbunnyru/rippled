@@ -16,17 +16,87 @@
 #include <xrpl/shamap/detail/TaggedPointer.h>
 #include <xrpl/shamap/detail/TaggedPointer.ipp>
 
+#include <array>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 
 namespace xrpl {
+
+namespace {
+
+/**
+ * The size in bytes of the message that an inner node hashes.
+ *
+ * The message is the inner node prefix, then the hash of each branch.
+ */
+constexpr std::size_t kInnerNodeMessageBytes =
+    sizeof(std::underlying_type_t<HashPrefix>) + (SHAMapInnerNode::kBranchFactor * UInt256::kBytes);
+
+/**
+ * @brief A target for `hash_append` that writes the bytes into a buffer of the caller.
+ *
+ * A message that is complete in one buffer goes to the hasher in one update.
+ */
+class MessageWriter
+{
+    /**
+     * The part of the buffer that has no bytes yet.
+     */
+    std::span<std::uint8_t> free_;
+
+public:
+    /**
+     * The byte order of the SHA-512 half hasher, so that the buffer gets the same bytes.
+     */
+    static constexpr auto kEndian = Sha512HalfHasher::kEndian;
+
+    /**
+     * @brief Construct a writer that starts at the first byte of a buffer.
+     *
+     * @param buffer The buffer to write. It must outlive this object.
+     */
+    explicit MessageWriter(std::span<std::uint8_t> buffer) noexcept : free_(buffer)
+    {
+    }
+
+    /**
+     * @brief Append bytes to the buffer.
+     *
+     * @param data The bytes to append.
+     * @param size The number of bytes to append.
+     */
+    void
+    operator()(void const* data, std::size_t size) noexcept
+    {
+        if (size > free_.size())
+            logicError("MessageWriter : append beyond the buffer");  // LCOV_EXCL_LINE
+        std::memcpy(free_.data(), data, size);
+        free_ = free_.subspan(size);
+    }
+
+    /**
+     * @brief Check if the buffer is full.
+     *
+     * @return `true` if each byte of the buffer has a value.
+     */
+    [[nodiscard]] bool
+    isFull() const noexcept
+    {
+        return free_.empty();
+    }
+};
+
+}  // namespace
 
 SHAMapInnerNode::SHAMapInnerNode(std::uint32_t cowid, std::uint8_t numAllocatedChildren)
     : SHAMapTreeNode(cowid), hashesAndChildren_(numAllocatedChildren)
@@ -197,11 +267,16 @@ SHAMapInnerNode::updateHash()
     UInt256 nh;
     if (isBranch_ != 0)
     {
-        Sha512HalfHasher h;
+        // The writer gives each byte of the buffer a value, so a zero-fill is a dead store.
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
+        std::array<std::uint8_t, kInnerNodeMessageBytes> message;
+        MessageWriter writer{message};
         using beast::hash_append;
-        hash_append(h, HashPrefix::InnerNode);
-        iterChildren([&](SHAMapHash const& hh) { hash_append(h, hh); });
-        nh = static_cast<Sha512HalfHasher::ResultType>(h);
+        hash_append(writer, HashPrefix::InnerNode);
+        iterChildren([&](SHAMapHash const& hh) { hash_append(writer, hh); });
+        if (!writer.isFull())
+            logicError("SHAMapInnerNode::updateHash : incomplete message");  // LCOV_EXCL_LINE
+        nh = sha512Half(makeSlice(message));
     }
     hash_ = SHAMapHash{nh};
 }
