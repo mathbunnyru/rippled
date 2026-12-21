@@ -99,7 +99,6 @@ else()
         # so GCC takes their anonymous namespaces for those of a header.
         $<$<BOOL:${is_gcc}>:-Wno-subobject-linkage>
         $<$<BOOL:${is_any_clang}>:-Wno-unknown-warning-option>
-        $<$<BOOL:${is_any_clang}>:-Wno-deprecated-declarations>
         $<$<BOOL:${werr}>:-Werror>
         -fstack-protector
         $<$<NOT:$<CONFIG:Debug>>:-fno-strict-aliasing>
