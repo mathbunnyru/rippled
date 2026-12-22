@@ -32,6 +32,13 @@ if(is_ci)
     # For tests that need to be excluded or run differently in CI.
     target_compile_definitions(xrpld PRIVATE XRPL_RUNNING_IN_CI)
 endif()
+# GCC's array-bounds warning fires on UBSan's null-check paths in its std::string copy.
+if(is_gcc AND SANITIZERS MATCHES "undefinedbehavior")
+    set_source_files_properties(
+        overlay/detail/PeerReservationTable.cpp
+        PROPERTIES COMPILE_OPTIONS -Wno-array-bounds
+    )
+endif()
 
 rpcspec_generate_instantiations(
     OUT_VAR rpcspec_instantiations
