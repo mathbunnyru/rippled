@@ -331,6 +331,10 @@ memory) since they concatenate sources into fewer translation units. Non-unity
 builds may be faster for incremental builds, and can be helpful for detecting
 `#include` omissions.
 
+With Clang, `pch` puts `-include-pch` into `compile_commands.json`, which only
+a clangd of the same version as the compiler can read. Otherwise, use
+`-Dpch=OFF`.
+
 #### Verifying headers
 
 The regular build only compiles `.cpp` files, so a header is only ever checked
