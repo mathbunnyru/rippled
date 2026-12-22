@@ -209,7 +209,9 @@ jobs:
         working-directory: ${{ env.BUILD_DIR }}
         env:
           BUILD_TYPE: ${{ inputs.build_type }}
-          CMAKE_ARGS: ${{ inputs.cmake_args }}${{ inputs.build_analyzer && ' -DCMAKE_CXX_FLAGS=-ftime-trace' || '' }}
+          CMAKE_ARGS: ${{ inputs.cmake_args }}
+          # Not -DCMAKE_CXX_FLAGS, which would drop the toolchain's flags.
+          CXXFLAGS: ${{ inputs.build_analyzer && '-ftime-trace' || '' }}
           # GitHub creates a merge commit for a PR
           # https://www.kenmuse.com/blog/the-many-shas-of-a-github-pull-request/
           #
