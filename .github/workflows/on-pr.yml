@@ -180,10 +180,10 @@ jobs:
       matrix:
         os: [linux, macos, windows]
     with:
-      # "No ccache" turns ccache off for every config, to compare clean builds, and profiles the analyzer config.
-      build_analyzer: ${{ contains(github.event.pull_request.labels.*.name, 'No ccache') }}
+      build_analyzer: ${{ contains(github.event.pull_request.labels.*.name, 'Build analyzer') }}
       # Enable ccache only for events targeting the XRPLF repository, since
       # other accounts will not have access to our remote cache storage.
+      # "No ccache" builds every config clean, to compare build times.
       ccache_enabled: ${{ github.repository_owner == 'XRPLF' && !contains(github.event.pull_request.labels.*.name, 'No ccache') }}
       os: ${{ matrix.os }}
     secrets:
