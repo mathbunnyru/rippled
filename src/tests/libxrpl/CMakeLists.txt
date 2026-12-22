@@ -56,9 +56,6 @@ function(xrpl_add_test_dir name)
     if(NOT name STREQUAL "helpers")
         target_link_libraries(${target} PRIVATE xrpl.tests.helpers)
     endif()
-    if(pch)
-        target_precompile_headers(${target} PRIVATE <gtest/gtest.h>)
-    endif()
     xrpl_isolate_headers(
         ${target}
         "${PROJECT_SOURCE_DIR}/src"
