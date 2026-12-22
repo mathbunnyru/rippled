@@ -1,4 +1,4 @@
-# cspell:words bigobj Bstatic dndebug errorreport fprofile fstack latomic nologo nominmax rdynamic relro subobject wsuggest
+# cspell:words bigobj Bstatic dndebug errorreport fprofile fstack latomic nologo nominmax rdynamic relro subobject wsuggest xclang
 #[===================================================================[
    Compiler settings.
 
@@ -185,6 +185,33 @@ if(is_gcc)
 endif()
 
 target_enable_coverage(xrpl.options INTERFACE)
+
+if(pch)
+    target_precompile_headers(
+        xrpl.options
+        INTERFACE
+            <algorithm>
+            <chrono>
+            <cmath>
+            <format>
+            <functional>
+            <memory>
+            <ostream>
+            <random>
+            <sstream>
+            <string>
+            <thread>
+            <unordered_map>
+            <vector>
+    )
+    # ccache cannot cache the compiles that use a PCH with a timestamp.
+    if(is_any_clang)
+        target_compile_options(
+            xrpl.options
+            INTERFACE "SHELL:-Xclang -fno-pch-timestamp"
+        )
+    endif()
+endif()
 
 # Define the SANITIZERS macro for BuildInfo.cpp,
 # plus one of XRPL_ASAN, XRPL_TSAN and XRPL_UBSAN per active sanitizer,
