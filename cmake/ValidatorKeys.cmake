@@ -12,7 +12,7 @@ if(validator_keys)
     # the tool ships inside our packages,
     # so the same xrpld version must always package the same validator-keys.
     # Bump this deliberately.
-    set(validator_keys_commit "4c0fb75eec9601c711645998c904507e87e910ae")
+    set(validator_keys_commit "207fd0a8ef250754ffd793749b5d6d2dafd02bb0")
     message(STATUS "Using validator-keys commit: ${validator_keys_commit}")
 
     FetchContent_Declare(
