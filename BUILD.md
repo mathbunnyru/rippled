@@ -317,7 +317,7 @@ cargo test --manifest-path crates/Cargo.toml --workspace
 | `werr`           | OFF     | Treat warnings as errors.              |
 | `wextra`         | ON      | Enable extra warnings.                 |
 | `unity`          | OFF     | Do a unity build.                      |
-| `pch`            | ON      | Precompile the most included headers.  |
+| `pch`            | ON      | Precompile common headers (not MSVC).  |
 | `static`         | ON      | Link `libstdc++` statically (Linux).   |
 | `verify_headers` | ON      | Add the `verify-headers` target.       |
 | `use_mold`       | ON      | Use `mold` if available (Linux).       |
