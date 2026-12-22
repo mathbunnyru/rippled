@@ -186,7 +186,8 @@ endif()
 
 target_enable_coverage(xrpl.options INTERFACE)
 
-if(pch)
+# ccache never hits an MSVC compile that uses the PCH, as its key changes every build.
+if(pch AND NOT is_msvc)
     target_precompile_headers(
         xrpl.options
         INTERFACE
