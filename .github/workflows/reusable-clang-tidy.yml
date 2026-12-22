@@ -85,6 +85,7 @@ jobs:
               -Dwerr=ON \
               -Dxrpld=ON \
               -Dverify_headers=ON \
+              -Dpch=OFF \
               -Drust=ON \
               ..
 

@@ -18,6 +18,9 @@ target_link_libraries(
     xrpld_tests
     PRIVATE GTest::gtest GTest::gmock xrpl.libxrpl rpcspec::rpcspec
 )
+if(pch)
+    target_precompile_headers(xrpld_tests PRIVATE <gtest/gtest.h>)
+endif()
 
 set(test_modules overlay rpc)
 
