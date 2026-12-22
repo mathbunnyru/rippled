@@ -1,0 +1,69 @@
+# This workflow runs the tests of the Python scripts of this repository. It runs
+# when a file that a test reads changes.
+name: Test scripts
+
+on:
+  merge_group:
+    types:
+      - checks_requested
+  pull_request:
+    paths:
+      - ".github/scripts/**"
+      - ".github/workflows/test-scripts.yml"
+      - ".pre-commit-config.yaml"
+      - "bin/pre-commit/**"
+      - "cmake/**"
+      - "package/**"
+      - "sanitizers/**"
+      - "src/xrpld/app/main/**"
+  push:
+    branches:
+      - "develop"
+    paths:
+      - ".github/scripts/**"
+      - ".github/workflows/test-scripts.yml"
+      - ".pre-commit-config.yaml"
+      - "bin/pre-commit/**"
+      - "cmake/**"
+      - "package/**"
+      - "sanitizers/**"
+      - "src/xrpld/app/main/**"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install requirements
+        run: pip install --require-hashes -r .github/scripts/requirements.txt
+
+      - name: Test check_doxygen_style.py
+        run: pytest bin/pre-commit/test_check_doxygen_style.py
+
+      - name: Test fix_gtest_names.py
+        run: pytest bin/pre-commit/test_fix_gtest_names.py
+
+      - name: Test the matrix generator
+        run: pytest .github/scripts/strategy-matrix/test_generate.py
+
+      - name: Test build_pkg.py
+        run: pytest package/test_build_pkg.py

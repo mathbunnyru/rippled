@@ -1,0 +1,3 @@
+# Python dependencies for running the tests of the Python scripts, see
+# .github/workflows/test-scripts.yml.
+pytest>=9.0

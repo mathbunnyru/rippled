@@ -173,6 +173,7 @@ words:
   - ifndef
   - ignorelist
   - inequation
+  - iniconfig
   - Injectivity
   - installlogrotate
   - installsystemd
@@ -302,6 +303,7 @@ words:
   - perminute
   - permissioned
   - pipefail
+  - pluggy
   - pointee
   - populator
   - postun
@@ -323,7 +325,9 @@ words:
   - puboldledger
   - pushd
   - pyenv
+  - pygments
   - pyparsing
+  - pytest
   - qalloc
   - qbsprofile
   - queuable
