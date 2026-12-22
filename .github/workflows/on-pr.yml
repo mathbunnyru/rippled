@@ -180,7 +180,7 @@ jobs:
       matrix:
         os: [linux, macos, windows]
     with:
-      # "No ccache" measures clean builds, and profiles the analyzer config.
+      # "No ccache" turns ccache off for every config, to compare clean builds, and profiles the analyzer config.
       build_analyzer: ${{ contains(github.event.pull_request.labels.*.name, 'No ccache') }}
       # Enable ccache only for events targeting the XRPLF repository, since
       # other accounts will not have access to our remote cache storage.
