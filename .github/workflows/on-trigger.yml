@@ -22,6 +22,7 @@ on:
       - ".github/actions/set-compiler-env/**"
       - ".github/actions/setup-conan/**"
       - ".github/actions/setup-nix-env/**"
+      - ".github/scripts/build-analyzer/**"
       - ".github/scripts/strategy-matrix/**"
       - ".github/scripts/verify-instrumentation.sh"
       - ".github/workflows/reusable-build-test-config.yml"
@@ -104,6 +105,8 @@ jobs:
       matrix:
         os: [linux, macos, windows]
     with:
+      # Profile develop pushes and nightly and manual runs.
+      build_analyzer: ${{ github.event_name != 'push' || github.ref == 'refs/heads/develop' }}
       # Enable ccache only for events targeting the XRPLF repository, since
       # other accounts will not have access to our remote cache storage.
       # However, we do not enable ccache for events targeting a release branch,

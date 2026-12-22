@@ -164,6 +164,17 @@ def test_packaged_config_builds_validator_keys() -> None:
     assert not rejected(package={}, events=[g.Event.TAG], **WITH_VALIDATOR_KEYS)
 
 
+def test_build_analyzer_needs_clang() -> None:
+    assert rejected(build_analyzer=True)
+    assert rejected(build_analyzer=True, compiler=["gcc", "clang"])
+    assert not rejected(build_analyzer=True, compiler=["clang"])
+
+
+def test_build_analyzer_reaches_the_matrix() -> None:
+    entries = g.expand_linux_matrix(LINUX, g.Event.PULL_REQUEST)
+    assert any(e.build_analyzer for e in entries)
+
+
 def test_distro_picks_the_package_format_and_image() -> None:
     plain = linux_config(package={}, **WITH_VALIDATOR_KEYS)
     entries = packaging({"debian": [plain], "rhel": [plain]})

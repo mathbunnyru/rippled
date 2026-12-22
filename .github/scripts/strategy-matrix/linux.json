@@ -32,7 +32,8 @@
           "schedule",
           "workflow_dispatch"
         ],
-        "benchmark": true
+        "benchmark": true,
+        "build_analyzer": true
       },
 
       {
