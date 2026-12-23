@@ -7,13 +7,11 @@
 #include <test/jtx/amount.h>
 #include <test/jtx/envconfig.h>
 #include <test/jtx/require.h>
-#include <test/jtx/vault.h>
 #include <test/unit_test/SuiteJournal.h>
 
 #include <xrpld/app/ledger/OpenLedger.h>
 #include <xrpld/app/main/Application.h>
 #include <xrpld/core/Config.h>
-#include <xrpld/rpc/detail/Pathfinder.h>
 
 #include <xrpl/basics/Log.h>
 #include <xrpl/basics/base_uint.h>
@@ -37,13 +35,10 @@
 #include <xrpl/protocol/STTx.h>
 #include <xrpl/protocol/TER.h>
 
-#include <boost/asio/post.hpp>
-
 #include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <future>
 #include <initializer_list>
 #include <memory>
 #include <optional>
@@ -230,17 +225,7 @@ public:
         std::unique_ptr<Config> config,
         FeatureBitset features,
         std::unique_ptr<Logs> logs = nullptr,
-        beast::Severity thresh = beast::Severity::Error)
-        : test(suite)
-        , bundle_(suite, std::move(config), std::move(logs), thresh)
-        , journal{bundle_.app->getJournal("Env")}
-    {
-        memoize(Account::kMaster);
-        Pathfinder::initPathTable();
-        foreachFeature(features, [&appFeats = app().config().features](UInt256 const& f) {
-            appFeats.insert(f);
-        });
-    }
+        beast::Severity thresh = beast::Severity::Error);
 
     /**
      * @brief Create Env with default config and specified
@@ -901,13 +886,7 @@ private:
      * @return true if the barrier ran within timeout, false otherwise
      */
     [[nodiscard]] bool
-    drainServerIo(std::chrono::steady_clock::duration timeout)
-    {
-        auto const barrier = std::make_shared<std::promise<void>>();
-        auto const future = barrier->get_future();
-        boost::asio::post(app().getIOContext(), [barrier] { barrier->set_value(); });
-        return future.wait_for(timeout) == std::future_status::ready;
-    }
+    drainServerIo(std::chrono::steady_clock::duration timeout);
 
     void
     fund(bool setDefaultRipple, STAmount const& amount, Account const& account);
