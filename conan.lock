@@ -3,7 +3,7 @@
     "requires": [
         "zlib/1.4#f51abf05ab684e2283b6d4c1243b624f%1793979742.583",
         "xxhash/0.8.4#1145a3671b8dc9ab9101a8df0a5982de%1790862362.824",
-        "xrpl-rpc-spec/0.1.30#cb27cd7f379dcc80831047b6b1b33049%1797959507.795796",
+        "xrpl-rpc-spec/0.1.30#2d858ef68af15798ca8b8cb747f9dcc3%1798034351.445779",
         "sqlite3/3.54.1#4b6119f4249f964a999648b674e1af8e%1793372336.183",
         "soci/4.1.4#8c99d0d40a9fe7b1f29241e2032be34b%1796919747.667131",
         "snappy/1.2.1#4edf90593a0eef50b2a0dc55ae0d5af0%1796919746.522725",
@@ -48,6 +48,10 @@
     ],
     "python_requires": [],
     "overrides": {
+        "boost/1.93.0#0b839c0b3cbfde6feda68e2f135a2c8d": [
+            null,
+            "boost/1.93.0#0b839c0b3cbfde6feda68e2f135a2c8d"
+        ],
         "protobuf/[>=6.30.1 <8]": [
             "protobuf/7.36.2"
         ],
@@ -65,9 +69,6 @@
         ],
         "jemalloc/5.3.0": [
             "jemalloc/5.4.0"
-        ],
-        "boost/1.91.0": [
-            "boost/1.93.0#0b839c0b3cbfde6feda68e2f135a2c8d"
         ]
     },
     "config_requires": []
