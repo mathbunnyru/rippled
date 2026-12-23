@@ -85,7 +85,6 @@ class Xrpl(ConanFile):
         "boost/*:without_type_erasure": True,
         "boost/*:without_url": True,
         "boost/*:without_wave": True,
-        "date/*:header_only": True,
         "grpc/*:secure": True,
         "grpc/*:csharp_plugin": False,
         "grpc/*:node_plugin": False,
@@ -140,7 +139,6 @@ class Xrpl(ConanFile):
         if self.options.benchmark:
             self.requires("benchmark/1.10.0")
         self.requires("boost/1.93.0", force=True, transitive_headers=True)
-        self.requires("date/3.0.5", transitive_headers=True)
         if self.options.jemalloc:
             # Forced, as the RocksDB recipe requires an older jemalloc.
             self.requires("jemalloc/5.4.0", force=True)
@@ -235,7 +233,6 @@ class Xrpl(ConanFile):
             "boost::process",
             "boost::regex",
             "boost::thread",
-            "date::date",
             "ed25519::ed25519",
             "fast_float::fast_float",
             "grpc::grpc++",

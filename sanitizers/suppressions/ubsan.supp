@@ -130,6 +130,11 @@ unsigned-integer-overflow:include/c++/*/bit
 # is a top-level header rather than one under bits/.
 unsigned-integer-overflow:include/c++/*/format
 
+# libstdc++ <chrono> converts a day count to a civil date in unsigned arithmetic
+# (year_month_day::_M_from_days) and wraps by design. Like <bit> and <format>,
+# <chrono> is a top-level header, so bits/chrono.h above does not cover it.
+unsigned-integer-overflow:include/c++/*/chrono
+
 # =============================================================================
 # xrpld code suppressions
 # =============================================================================
