@@ -23,8 +23,9 @@ Before running clang-tidy, you must generate the files it depends on:
 To generate them:
 
 1. Configure the project as described in [`BUILD.md`](../../BUILD.md).
-   Use `-Dpch=OFF` unless the build directory has already been built,
+   To run `run-clang-tidy` yourself, use `-Dpch=OFF` unless the build directory has already been built,
    since clang-tidy needs the precompiled headers that the compile commands refer to.
+   The pre-commit hook below doesn't need that.
 2. Build the `tidy_prerequisites` target:
 
 ```bash
@@ -40,6 +41,7 @@ TIDY=1 pre-commit run clang-tidy
 ```
 
 This runs clang-tidy locally with the same configuration/flags as CI, scoped to your staged C++ files. The `TIDY=1` environment variable is required to opt in — without it the hook is skipped.
+Like the CI job, which builds with `-Dpch=OFF`, it leaves out the precompiled headers, so it works whether or not the build directory has built them.
 
 You can also have clang-tidy run automatically on every `git commit` by setting `TIDY=1` in your shell environment:
 
