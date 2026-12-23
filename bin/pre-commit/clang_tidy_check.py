@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import shlex
 import shutil
 import subprocess
 import sys
@@ -63,7 +62,8 @@ def without_pch(arguments: list[str]) -> list[str]:
     result: list[str] = []
     for arg in arguments:
         if "cmake_pch" in arg:
-            # Also drop its -include or -include-pch, and their -Xclang.
+            # Also drop its -include or -include-pch, and their -Xclang;
+            # MSVC's /Yu, /Fp and /FI carry the path in the same argument.
             while result and result[-1] in ("-Xclang", "-include", "-include-pch"):
                 result.pop()
         else:
@@ -74,8 +74,9 @@ def without_pch(arguments: list[str]) -> list[str]:
 def write_compile_commands_without_pch(build_dir: Path, out_dir: Path) -> None:
     entries = json.loads((build_dir / "compile_commands.json").read_text())
     for entry in entries:
-        arguments = entry.pop("arguments", None) or shlex.split(entry.pop("command"))
-        entry["arguments"] = without_pch(arguments)
+        # Split without unescaping, so Windows paths keep their backslashes.
+        arguments = re.findall(r'(?:"[^"]*"|\S)+', entry["command"])
+        entry["command"] = " ".join(without_pch(arguments))
     (out_dir / "compile_commands.json").write_text(json.dumps(entries))
 
 
