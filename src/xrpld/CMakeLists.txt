@@ -28,10 +28,6 @@ file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 target_sources(xrpld PRIVATE ${sources})
 target_include_directories(xrpld PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(xrpld PRIVATE xrpl.libxrpl rpcspec::rpcspec)
-if(is_ci)
-    # For tests that need to be excluded or run differently in CI.
-    target_compile_definitions(xrpld PRIVATE XRPL_RUNNING_IN_CI)
-endif()
 # GCC's array-bounds warning fires on UBSan's null-check paths in its std::string copy.
 if(is_gcc AND SANITIZERS MATCHES "undefinedbehavior")
     set_source_files_properties(
@@ -63,20 +59,54 @@ rpcspec_generate_instantiations(
 target_sources(xrpld PRIVATE ${rpcspec_instantiations})
 
 if(tests)
+    set_source_files_properties(
+        app/main/Main.cpp
+        PROPERTIES COMPILE_DEFINITIONS ENABLE_TESTS
+    )
+    # The legacy tests precompile jtx/Env.h in their own object library.
     file(
         GLOB_RECURSE sources
         CONFIGURE_DEPENDS
         "${PROJECT_SOURCE_DIR}/src/test/*.cpp"
     )
-    target_sources(xrpld PRIVATE ${sources})
-    target_compile_definitions(
-        xrpld
-        PRIVATE ENABLE_TESTS UNIT_TEST_REFERENCE_FEE=${UNIT_TEST_REFERENCE_FEE}
+    # The slowest sources stay in xrpld, to start first.
+    list(REMOVE_ITEM sources ${slowest_sources})
+    add_library(xrpl.xrpld.legacy_tests OBJECT EXCLUDE_FROM_ALL ${sources})
+    target_include_directories(
+        xrpl.xrpld.legacy_tests
+        PRIVATE "${PROJECT_SOURCE_DIR}/src"
     )
+    target_link_libraries(
+        xrpl.xrpld.legacy_tests
+        PRIVATE xrpl.libxrpl rpcspec::rpcspec
+    )
+    target_compile_definitions(
+        xrpl.xrpld.legacy_tests
+        PRIVATE UNIT_TEST_REFERENCE_FEE=${UNIT_TEST_REFERENCE_FEE}
+    )
+    if(pch)
+        target_precompile_headers(
+            xrpl.xrpld.legacy_tests
+            PRIVATE <test/jtx/Env.h>
+        )
+    endif()
+    if(is_ci)
+        set_source_files_properties(
+            "${PROJECT_SOURCE_DIR}/src/test/beast/beast_io_latency_probe_test.cpp"
+            PROPERTIES COMPILE_DEFINITIONS XRPL_RUNNING_IN_CI
+        )
+    endif()
+    target_sources(xrpld PRIVATE $<TARGET_OBJECTS:xrpl.xrpld.legacy_tests>)
 endif()
 
 if(voidstar)
     target_compile_options(xrpld PRIVATE -fsanitize-coverage=trace-pc-guard)
+    if(tests)
+        target_compile_options(
+            xrpl.xrpld.legacy_tests
+            PRIVATE -fsanitize-coverage=trace-pc-guard
+        )
+    endif()
     # antithesis_instrumentation.h is not exported by antithesis-sdk-cpp.
     target_include_directories(
         xrpld
@@ -88,5 +118,8 @@ endif()
 # The xrpld headers are not in modules, so verify them against the executable.
 xrpl_verify_headers(xrpld "${CMAKE_CURRENT_SOURCE_DIR}")
 if(tests)
-    xrpl_verify_headers(xrpld "${PROJECT_SOURCE_DIR}/src/test")
+    xrpl_verify_headers(
+        xrpl.xrpld.legacy_tests
+        "${PROJECT_SOURCE_DIR}/src/test"
+    )
 endif()
