@@ -150,10 +150,12 @@ jobs:
         if: ${{ inputs.toolchain == 'nix' }}
         uses: ./.github/actions/setup-nix-env
 
-      # Ccache.cmake cannot pass it to ccache standing in for cl.exe.
-      - name: Set ccache sloppiness (Windows)
+      # Ccache.cmake cannot pass these to ccache standing in for cl.exe.
+      - name: Set ccache settings (Windows)
         if: ${{ env.CCACHE_ENABLED == 'true' && runner.os == 'Windows' }}
-        run: echo "CCACHE_SLOPPINESS=include_file_ctime,include_file_mtime,pch_defines,time_macros" >>"${GITHUB_ENV}"
+        run: |
+          echo "CCACHE_COMPILERCHECK=content" >>"${GITHUB_ENV}"
+          echo "CCACHE_SLOPPINESS=include_file_ctime,include_file_mtime,pch_defines,time_macros" >>"${GITHUB_ENV}"
 
       - name: Set ccache log file
         if: ${{ env.CCACHE_ENABLED == 'true' && runner.debug == '1' }}
