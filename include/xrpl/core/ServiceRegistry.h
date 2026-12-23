@@ -7,7 +7,7 @@
 #include <xrpl/basics/base_uint.h>
 #include <xrpl/beast/utility/Journal.h>
 
-#include <boost/asio.hpp>
+#include <boost/asio/io_context.hpp>
 
 #include <optional>
 #include <string>

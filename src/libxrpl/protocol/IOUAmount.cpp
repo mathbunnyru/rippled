@@ -5,6 +5,8 @@
 #include <xrpl/beast/utility/Zero.h>
 #include <xrpl/protocol/STAmount.h>
 
+#include <boost/multiprecision/cpp_int.hpp>
+
 #include <algorithm>
 #include <cstdint>
 #include <iterator>

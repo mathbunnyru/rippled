@@ -10,9 +10,6 @@
 #include <xrpl/core/ServiceRegistry.h>
 #include <xrpl/protocol/Protocol.h>
 
-#include <boost/asio.hpp>
-#include <boost/program_options.hpp>
-
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -21,6 +18,10 @@
 #include <optional>
 #include <string>
 #include <utility>
+
+namespace boost::program_options {
+class variables_map;  // NOLINT(readability-identifier-naming)
+}  // namespace boost::program_options
 
 namespace xrpl {
 

@@ -5,6 +5,10 @@
 #include <xrpl/protocol/Feature.h>
 #include <xrpl/protocol/Rules.h>
 
+#include <boost/multiprecision/cpp_int.hpp>
+
+#include <cstdint>
+#include <limits>
 #include <stdexcept>
 
 namespace xrpl {
@@ -49,6 +53,28 @@ XRPAmount::operator*=(ValueType const& rhs)
         Throw<std::overflow_error>("XRPAmount::operator*= overflow");
     drops_ *= rhs;
     return *this;
+}
+
+XRPAmount
+mulRatio(XRPAmount const& amt, std::uint32_t num, std::uint32_t den, bool roundUp)
+{
+    if (den == 0u)
+        Throw<std::runtime_error>("division by zero");
+
+    boost::multiprecision::int128_t const amt128(amt.drops());
+    auto const neg = amt.drops() < 0;
+    auto const m = amt128 * num;
+    auto r = m / den;
+    if (m % den)
+    {
+        if (!neg && roundUp)
+            r += 1;
+        if (neg && !roundUp)
+            r -= 1;
+    }
+    if (r > std::numeric_limits<XRPAmount::ValueType>::max())
+        Throw<std::overflow_error>("XRP mulRatio overflow");
+    return XRPAmount(r.convert_to<XRPAmount::ValueType>());
 }
 
 }  // namespace xrpl

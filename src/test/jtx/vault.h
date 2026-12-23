@@ -8,6 +8,7 @@
 #include <xrpl/protocol/Asset.h>
 #include <xrpl/protocol/Keylet.h>
 #include <xrpl/protocol/Protocol.h>
+#include <xrpl/protocol/STAmount.h>
 
 #include <chrono>
 #include <cstdint>

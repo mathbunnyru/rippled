@@ -1,6 +1,6 @@
 #pragma once
 
-#include <boost/container/flat_set.hpp>
+#include <boost/container/container_fwd.hpp>
 #include <boost/endian/conversion.hpp>
 
 #include <array>

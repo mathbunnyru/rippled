@@ -4,6 +4,7 @@
 #include <xrpl/basics/base_uint.h>
 #include <xrpl/basics/contract.h>
 #include <xrpl/basics/strHex.h>
+#include <xrpl/beast/net/IPEndpoint.h>
 #include <xrpl/protocol/KeyType.h>
 #include <xrpl/protocol/Protocol.h>
 #include <xrpl/protocol/UintTypes.h>
@@ -20,6 +21,7 @@
 #include <cstring>
 #include <optional>
 #include <ostream>
+#include <sstream>
 #include <string>
 
 namespace xrpl {
@@ -243,6 +245,25 @@ calcNodeID(PublicKey const& pk)
     RipeshaHasher h;
     h(pk.data(), pk.size());
     return NodeID::fromRaw(static_cast<RipeshaHasher::ResultType>(h));
+}
+
+std::string
+getFingerprint(
+    beast::ip::Endpoint const& address,
+    std::optional<PublicKey> const& publicKey,
+    std::optional<std::string> const& id)
+{
+    std::stringstream ss;
+    ss << "IP Address: " << address;
+    if (publicKey.has_value())
+    {
+        ss << ", Public Key: " << toBase58(TokenType::NodePublic, *publicKey);
+    }
+    if (id.has_value())
+    {
+        ss << ", Id: " << id.value();
+    }
+    return ss.str();
 }
 
 }  // namespace xrpl
