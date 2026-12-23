@@ -65,8 +65,26 @@ class Xrpl(ConanFile):
         "tests": False,
         "unity": False,
         "xrpld": False,
+        "boost/*:without_charconv": True,
         "boost/*:without_cobalt": True,
+        "boost/*:without_contract": True,
         "boost/*:without_coroutine": True,
+        "boost/*:without_fiber": True,
+        "boost/*:without_graph": True,
+        "boost/*:without_iostreams": True,
+        "boost/*:without_json": True,
+        "boost/*:without_locale": True,
+        "boost/*:without_log": True,
+        "boost/*:without_math": True,
+        "boost/*:without_nowide": True,
+        "boost/*:without_random": True,
+        "boost/*:without_serialization": True,
+        "boost/*:without_stacktrace": True,
+        "boost/*:without_test": True,
+        "boost/*:without_timer": True,
+        "boost/*:without_type_erasure": True,
+        "boost/*:without_url": True,
+        "boost/*:without_wave": True,
         "date/*:header_only": True,
         "grpc/*:secure": True,
         "grpc/*:csharp_plugin": False,
@@ -121,7 +139,7 @@ class Xrpl(ConanFile):
     def requirements(self):
         if self.options.benchmark:
             self.requires("benchmark/1.10.0")
-        self.requires("boost/1.91.0", force=True, transitive_headers=True)
+        self.requires("boost/1.93.0", force=True, transitive_headers=True)
         self.requires("date/3.0.5", transitive_headers=True)
         if self.options.jemalloc:
             # Forced, as the RocksDB recipe requires an older jemalloc.
@@ -211,12 +229,8 @@ class Xrpl(ConanFile):
         libxrpl.includedirs = ["include", "include/xrpl/proto"]
         libxrpl.requires = [
             "boost::headers",
-            "boost::chrono",
-            "boost::container",
             "boost::context",
-            "boost::date_time",
             "boost::filesystem",
-            "boost::json",
             "boost::program_options",
             "boost::process",
             "boost::regex",

@@ -25,13 +25,13 @@
 #include <xrpl/tx/Transactor.h>
 #include <xrpl/tx/applySteps.h>
 
+#include <boost/container/flat_set.hpp>
 #include <boost/container/small_vector.hpp>
 
 #include <algorithm>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
-#include <flat_set>
 #include <functional>
 #include <limits>
 #include <optional>
@@ -45,9 +45,11 @@ namespace {
 // A sorted set with inline storage for up to kMaxBatchTxCount keys. Because the
 // inner transaction count is enforced during STTx construction, we should never
 // exceed the inline storage during preflight, but if we do, it would be safe.
+// This is not std::flat_set, because libstdc++ requires a key container whose
+// swap cannot throw, and the swap of small_vector can throw.
 template <class Key>
-using InlineSet =
-    std::flat_set<Key, std::less<>, boost::container::small_vector<Key, kMaxBatchTxCount>>;
+using InlineSet = boost::container::
+    flat_set<Key, std::less<>, boost::container::small_vector<Key, kMaxBatchTxCount>>;
 
 }  // namespace
 
