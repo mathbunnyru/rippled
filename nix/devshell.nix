@@ -131,8 +131,6 @@ let
         # Marks a managed dev shell, so the build (cmake/Options.cmake) can tell an
         # intentional Nix toolchain from one leaked into a bare shell.
         XRPL_DEVSHELL = shellName;
-        # Nix store files all share one mtime, so ccache must hash the compiler.
-        CCACHE_COMPILERCHECK = "content";
         # The CI images put the compilers on PATH and start no Nix shell, so the
         # compiler wrappers add no hardening flags there. Those flags also hide
         # findings from the sanitizers: one makes signed overflow wrap, which

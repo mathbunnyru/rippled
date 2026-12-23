@@ -15,7 +15,17 @@ The [Nix development shell](../build/nix.md) provides `clang-tidy` at the [teste
 
 ## Running clang-tidy locally
 
-Before running clang-tidy, you must generate the files it depends on (protobuf headers, and, when the project is configured with `-Drust=ON`, the cxxbridge headers from the Rust crates). Configure the project as described in [`BUILD.md`](../../BUILD.md), then build the `tidy_prerequisites` target, which generates all of them:
+Before running clang-tidy, you must generate the files it depends on:
+
+- the protobuf headers;
+- with `-Drust=ON`, the cxxbridge headers from the Rust crates.
+
+To generate them:
+
+1. Configure the project as described in [`BUILD.md`](../../BUILD.md).
+   Use `-Dpch=OFF` unless the build directory has already been built,
+   since clang-tidy needs the precompiled headers that the compile commands refer to.
+2. Build the `tidy_prerequisites` target:
 
 ```bash
 cmake --build build --target tidy_prerequisites

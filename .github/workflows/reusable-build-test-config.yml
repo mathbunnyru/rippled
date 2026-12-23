@@ -116,13 +116,6 @@ jobs:
       #   Note that HTTPS is not directly supported by ccache.
       CCACHE_REMOTE_ONLY: true
       CCACHE_REMOTE_STORAGE: http://cache.dev.ripplex.io:8080|layout=bazel
-      # Ignore the creation and modification timestamps on files, since the
-      # header files are copied into separate directories by CMake, which will
-      # otherwise result in cache misses.
-      CCACHE_SLOPPINESS: include_file_ctime,include_file_mtime
-      # Nix store files all share one mtime, so the default `mtime` check can't
-      # tell two Nix compiler wrappers apart; hash their content instead.
-      CCACHE_COMPILERCHECK: content
       # Determine if coverage, voidstar and validator-keys should be enabled.
       COVERAGE_ENABLED: ${{ contains(inputs.cmake_args, '-Dcoverage=ON') }}
       VOIDSTAR_ENABLED: ${{ contains(inputs.cmake_args, '-Dvoidstar=ON') }}
@@ -156,6 +149,13 @@ jobs:
       - name: Setup Nix environment
         if: ${{ inputs.toolchain == 'nix' }}
         uses: ./.github/actions/setup-nix-env
+
+      # Ccache.cmake cannot pass these to ccache standing in for cl.exe.
+      - name: Set ccache settings (Windows)
+        if: ${{ env.CCACHE_ENABLED == 'true' && runner.os == 'Windows' }}
+        run: |
+          echo "CCACHE_COMPILERCHECK=content" >>"${GITHUB_ENV}"
+          echo "CCACHE_SLOPPINESS=include_file_ctime,include_file_mtime,pch_defines,time_macros" >>"${GITHUB_ENV}"
 
       - name: Set ccache log file
         if: ${{ env.CCACHE_ENABLED == 'true' && runner.debug == '1' }}

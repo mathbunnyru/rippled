@@ -317,6 +317,7 @@ cargo test --manifest-path crates/Cargo.toml --workspace
 | `werr`           | OFF     | Treat warnings as errors.              |
 | `wextra`         | ON      | Enable extra warnings.                 |
 | `unity`          | OFF     | Do a unity build.                      |
+| `pch`            | ON      | Precompile the most included headers.  |
 | `static`         | ON      | Link `libstdc++` statically (Linux).   |
 | `verify_headers` | ON      | Add the `verify-headers` target.       |
 | `use_mold`       | ON      | Use `mold` if available (Linux).       |
@@ -329,6 +330,10 @@ On Linux, the first available enabled linker is used.
 memory) since they concatenate sources into fewer translation units. Non-unity
 builds may be faster for incremental builds, and can be helpful for detecting
 `#include` omissions.
+
+With Clang, `pch` puts `-include-pch` into `compile_commands.json`, which only
+a clangd of the same version as the compiler can read. Otherwise, use
+`-Dpch=OFF`.
 
 #### Verifying headers
 

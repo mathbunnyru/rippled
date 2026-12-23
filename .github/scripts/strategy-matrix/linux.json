@@ -58,7 +58,8 @@
           "push",
           "schedule",
           "workflow_dispatch"
-        ]
+        ],
+        "extra_cmake_args": "-Dpch=OFF"
       },
 
       {
