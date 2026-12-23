@@ -11,6 +11,19 @@ if(NOT PROJECT_IS_TOP_LEVEL)
         PROPERTIES EXCLUDE_FROM_ALL ON EXCLUDE_FROM_DEFAULT_BUILD ON
     )
 endif()
+# Slowest first, outside unity batches: Ninja starts equal-priority compiles in source order.
+set(slowest_sources rpc/detail/ServerHandler.cpp)
+if(tests)
+    list(
+        PREPEND slowest_sources
+        "${PROJECT_SOURCE_DIR}/src/test/server/Server_test.cpp"
+    )
+endif()
+target_sources(xrpld PRIVATE ${slowest_sources})
+set_source_files_properties(
+    ${slowest_sources}
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON
+)
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 target_sources(xrpld PRIVATE ${sources})
 target_include_directories(xrpld PRIVATE "${PROJECT_SOURCE_DIR}/src")
