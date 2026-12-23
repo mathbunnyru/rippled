@@ -153,7 +153,7 @@ jobs:
       # Ccache.cmake cannot pass it to ccache standing in for cl.exe.
       - name: Set ccache sloppiness (Windows)
         if: ${{ env.CCACHE_ENABLED == 'true' && runner.os == 'Windows' }}
-        run: echo "CCACHE_SLOPPINESS=include_file_ctime,include_file_mtime" >>"${GITHUB_ENV}"
+        run: echo "CCACHE_SLOPPINESS=include_file_ctime,include_file_mtime,pch_defines,time_macros" >>"${GITHUB_ENV}"
 
       - name: Set ccache log file
         if: ${{ env.CCACHE_ENABLED == 'true' && runner.debug == '1' }}
