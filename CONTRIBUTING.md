@@ -204,6 +204,13 @@ it. `.github/scripts/strategy-matrix/` lists the configurations per event.
 - "Full CI": every configuration, as the nightly and manual runs build them.
   It works on a draft as well, and it wins over "Merge CI" and
   "Ready to merge".
+- "Build analyzer": the configuration that sets `build_analyzer` in the
+  strategy matrix builds without ccache and reports where the compile time
+  goes, with ClangBuildAnalyzer. Every merge into `develop` does the same, so
+  compare the report with the latest one from `develop`. It combines with the
+  other labels.
+- "No ccache": every configuration builds without ccache, so their build
+  times can be compared. It combines with the other labels.
 
 A pull request that changes only documentation and repository metadata builds nothing, even with "Ready to merge". Only "Merge CI" and "Full CI" force a build for it. The merge queue always builds. A change starts a build only if it touches a path in `files` in `.github/workflows/on-pr.yml`, other than a Markdown file below the repository root. `.github/workflows/on-trigger.yml` must list the same paths. The root `README.md` and `LICENSE.md` still start a build, because packages include them. The rename check runs whenever CI runs, even when nothing else builds, since it also checks Markdown files.
 

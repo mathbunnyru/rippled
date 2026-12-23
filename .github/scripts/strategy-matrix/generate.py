@@ -158,10 +158,12 @@ def _check_disabled(disabled: object) -> None:
 # Event. No event implies another. Every config lists 'schedule' and
 # 'workflow_dispatch', so the nightly run and a manual run build every config.
 #
-# Configs may also opt into 'benchmark' to smoke-run the benchmarks, or carry a
-# 'package' map to be packaged as well. Either applies to every entry a config
+# Configs may also opt into 'benchmark' to smoke-run the benchmarks, opt into
+# 'build_analyzer' to profile the build with ClangBuildAnalyzer, or carry a
+# 'package' map to be packaged as well. Each applies to every entry a config
 # expands into. Each entry of a packaged config must build a package name of
-# its own, which the generator checks.
+# its own, which the generator checks. A 'build_analyzer' config is profiled
+# only when the calling workflow asks for it.
 #
 # A config with a 'disabled' reason is built by no event until the field is
 # removed. The reason says why, since JSON has no comments. Its other fields
@@ -189,6 +191,7 @@ class LinuxConfig:
     arch: list[str]
     events: list[Event]
     benchmark: bool = False  # If true, smoke-run the benchmarks after testing.
+    build_analyzer: bool = False  # If true, profile the build with ClangBuildAnalyzer.
     sanitizers: list[str] = dataclasses.field(default_factory=list)
     suffix: str = ""
     extra_cmake_args: str = ""
@@ -208,6 +211,8 @@ class LinuxConfig:
             f"use one or more of {', '.join(_SANITIZER_SUFFIX)}."
         )
         self.events = _read_events(self.events)
+        if self.build_analyzer:
+            assert self.compiler == ["clang"], "ClangBuildAnalyzer needs clang."
         if isinstance(self.package, dict):
             self.package = PackageConfig(**self.package)
         if self.package is None:
@@ -322,6 +327,7 @@ class MatrixEntry:
     cmake_target: str
     build_only: bool
     benchmark: bool
+    build_analyzer: bool
     build_type: str
     architecture: Architecture
     sanitizers: str
@@ -389,6 +395,7 @@ def expand_linux_matrix(linux: LinuxFile, event: Event) -> list[MatrixEntry]:
                         cmake_target="all",
                         build_only=False,
                         benchmark=cfg.benchmark,
+                        build_analyzer=cfg.build_analyzer,
                         build_type=build_type,
                         architecture=arch_info,
                         sanitizers=sanitizer,
@@ -495,6 +502,7 @@ def expand_platform_matrix(pf: PlatformFile, event: Event) -> list[MatrixEntry]:
                     cmake_target="install" if is_windows else "all",
                     build_only=cfg.build_only,
                     benchmark=cfg.benchmark,
+                    build_analyzer=False,
                     build_type=build_type,
                     architecture=Architecture(platform=pf.platform, runner=pf.runner),
                     sanitizers="",

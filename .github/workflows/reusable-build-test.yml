@@ -8,6 +8,12 @@ name: Build and test
 on:
   workflow_call:
     inputs:
+      build_analyzer:
+        description: "Whether to profile the configs that opt into it, see generate.py."
+        required: false
+        type: boolean
+        default: false
+
       ccache_enabled:
         description: "Whether to enable ccache."
         required: false
@@ -41,6 +47,7 @@ jobs:
       matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
     with:
       benchmark: ${{ matrix.benchmark }}
+      build_analyzer: ${{ inputs.build_analyzer && matrix.build_analyzer }}
       build_only: ${{ matrix.build_only }}
       build_type: ${{ matrix.build_type }}
       ccache_enabled: ${{ inputs.ccache_enabled }}
