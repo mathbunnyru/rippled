@@ -42,6 +42,12 @@ set_source_files_properties(
     protocol/BuildInfo.cpp
     PROPERTIES COMPILE_DEFINITIONS XRPLD_VERSION="${XRPLD_VERSION}"
 )
+# Only digest.cpp may call deprecated OpenSSL functions. The EVP replacements
+# are slower for the small inputs that it hashes.
+set_source_files_properties(
+    protocol/digest.cpp
+    PROPERTIES COMPILE_DEFINITIONS OPENSSL_SUPPRESS_DEPRECATED
+)
 
 # Level 05
 xrpl_add_module(xrpl protocol_autogen)
